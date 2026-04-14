@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'manage_lost_requests' %}" class="btn btn-outline-secondary">
+            ← Back to Lost Requests
+        </a>
+    </div>
+    <h2>Approve Lost Item Request</h2>
+    <hr>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">{{ lost_req.item_name }}</h5>
+            
+            <dl class="row">
+                <dt class="col-sm-3">Reported By:</dt>
+                <dd class="col-sm-9">{{ lost_req.user.name }} ({{ lost_req.user.email }})</dd>
+
+                <dt class="col-sm-3">Lost Date:</dt>
+                <dd class="col-sm-9">{{ lost_req.lost_date }}</dd>
+
+                <dt class="col-sm-3">Location:</dt>
+                <dd class="col-sm-9">{{ lost_req.location }}</dd>
+
+                <dt class="col-sm-3">Description:</dt>
+                <dd class="col-sm-9">{{ lost_req.description }}</dd>
+
+                <dt class="col-sm-3">Submitted:</dt>
+                <dd class="col-sm-9">{{ lost_req.requested_at }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form method="post" class="mt-4">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="category">Item Category</label>
+            <input type="text" class="form-control" id="category" name="category" 
+                   placeholder="e.g., Electronics, Clothing, Accessories" required>
+        </div>
+
+        <div class="form-group">
+            <div class="btn-group" role="group">
+                <button type="submit" name="action" value="approve" class="btn btn-success">
+                    ✓ Approve
+                </button>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+    <h2>Item Matches</h2>
+    <hr>
+
+    {% if matches %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Lost Item</th>
+                        <th>Found Item</th>
+                        <th>Similarity Score</th>
+                        <th>Lost Date</th>
+                        <th>Found Date</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in matches %}
+                    <tr>
+                        <td>
+                            <strong>{{ match.lost_report.item.item_name }}</strong><br>
+                            <small class="text-muted">{{ match.lost_report.user.email }}</small>
+                        </td>
+                        <td>
+                            <strong>{{ match.found_report.item.item_name }}</strong><br>
+                            <small class="text-muted">{{ match.found_report.user.email }}</small>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" style="font-size: 14px;">
+                                {{ match.similarity_score|floatformat:2 }}%
+                            </span>
+                        </td>
+                        <td>{{ match.lost_report.lost_date }}</td>
+                        <td>{{ match.found_report.found_date }}</td>
+                        <td>{{ match.lost_report.location }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No matches found at this time.
+        </div>
+    {% endif %}
+
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>
+{% endblock %}

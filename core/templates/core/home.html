@@ -1,0 +1,113 @@
+{% extends 'core/base.html' %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        text-align: center;
+        padding: 5rem 0;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to right, #60a5fa, #c084fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+        font-size: 1.25rem;
+        color: #cbd5e1;
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        margin: 4rem 0 2rem;
+        border-bottom: 2px solid var(--glass-border);
+        padding-bottom: 1rem;
+        display: inline-block;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .item-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        color: #f8fafc;
+    }
+    
+    .item-card .meta {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    .badge-lost {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .badge-found {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero animate-up">
+    <h1>Find What Was Lost.</h1>
+    <p>AI-Powered intelligence to instantly match lost and recovered items across campus. Securely claim your items or report found electronics, wallets, and ID cards.</p>
+    <div style="display: flex; gap: 1.5rem; justify-content: center;">
+        <a href="{% url 'report_lost' %}" class="btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">I Lost Something</a>
+        <a href="{% url 'report_found' %}" class="btn-primary" style="background: rgba(255,255,255,0.1); box-shadow: none; padding: 1rem 2rem; font-size: 1.1rem; border: 1px solid var(--glass-border);">I Found Something</a>
+    </div>
+</div>
+
+<h2 class="section-title">Recently Found Items</h2>
+<div class="grid">
+    {% for report in found_items %}
+    <div class="glass-card item-card animate-up" style="animation-delay: 0.2s;">
+        <span class="badge badge-found">Found • {{ report.status }}</span>
+        <h3>{{ report.item.item_name }}</h3>
+        <p class="meta">📍 {{ report.location }} | 🕒 {{ report.found_date }}</p>
+        <p style="color: #cbd5e1; font-size: 0.95rem;">{{ report.description|truncatewords:15 }}</p>
+        <a href="#" class="btn-primary" style="display: inline-block; margin-top: 1.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;">View Details</a>
+    </div>
+    {% empty %}
+    <p style="color:#94a3b8;">No found items reported yet.</p>
+    {% endfor %}
+</div>
+
+<h2 class="section-title" style="margin-top: 5rem;">Active Lost Requests</h2>
+<div class="grid" style="margin-bottom: 5rem;">
+    {% for report in lost_items %}
+    <div class="glass-card item-card animate-up" style="animation-delay: 0.4s;">
+        <span class="badge badge-lost">Lost • {{ report.status }}</span>
+        <h3>{{ report.item.item_name }}</h3>
+        <p class="meta">📍 Last seen: {{ report.location }} | 🕒 {{ report.lost_date }}</p>
+        <p style="color: #cbd5e1; font-size: 0.95rem;">{{ report.description|truncatewords:15 }}</p>
+    </div>
+    {% empty %}
+    <p style="color:#94a3b8;">No active lost items at the moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

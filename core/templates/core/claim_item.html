@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Claim Found Item</h2>
+    <hr>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Item Details</h5>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Item Name:</dt>
+                <dd class="col-sm-9">{{ found_report.item.item_name }}</dd>
+
+                <dt class="col-sm-3">Category:</dt>
+                <dd class="col-sm-9">{{ found_report.item.category }}</dd>
+
+                <dt class="col-sm-3">Color:</dt>
+                <dd class="col-sm-9">{{ found_report.item.color|default:"N/A" }}</dd>
+
+                <dt class="col-sm-3">Brand:</dt>
+                <dd class="col-sm-9">{{ found_report.item.brand|default:"N/A" }}</dd>
+
+                <dt class="col-sm-3">Location Found:</dt>
+                <dd class="col-sm-9">{{ found_report.location }}</dd>
+
+                <dt class="col-sm-3">Found Date:</dt>
+                <dd class="col-sm-9">{{ found_report.found_date }}</dd>
+
+                <dt class="col-sm-3">Description:</dt>
+                <dd class="col-sm-9">{{ found_report.description }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="claim_description">Tell us why this is your item</label>
+            <textarea class="form-control" id="claim_description" name="claim_description" rows="5" 
+                      placeholder="Provide details to help prove this is your item (e.g., serial number, unique markings, etc.)" 
+                      required></textarea>
+            <small class="form-text text-muted">
+                Be as specific as possible. Admin will use this information to verify your claim.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Submit Claim</button>
+            <a href="{% url 'available_items' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>My Claims</h2>
+    <hr>
+
+    {% if claims %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Item</th>
+                        <th>Claimed Date</th>
+                        <th>Status</th>
+                        <th>Similarity</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td>
+                            <strong>{{ claim.found_report.item.item_name }}</strong><br>
+                            <small class="text-muted">Found at: {{ claim.found_report.location }}</small>
+                        </td>
+                        <td>{{ claim.claim_date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if claim.status == 'pending' %}
+                                <span class="badge badge-warning">Pending Review</span>
+                            {% elif claim.status == 'approved' %}
+                                <span class="badge badge-success">Approved</span>
+                            {% else %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-info">{{ claim.similarity_score|floatformat:2 }}</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-toggle="collapse" 
+                                    data-target="#claim-{{ claim.claim_id }}">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="5">
+                            <div class="collapse" id="claim-{{ claim.claim_id }}">
+                                <div class="card card-body">
+                                    <strong>Your Claim Description:</strong>
+                                    <p>{{ claim.claim_description }}</p>
+                                    <strong>Item Details:</strong>
+                                    <p>
+                                        Category: {{ claim.found_report.item.category }}<br>
+                                        Brand: {{ claim.found_report.item.brand|default:"N/A" }}<br>
+                                        Color: {{ claim.found_report.item.color|default:"N/A" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            You haven't made any claims yet. 
+            <a href="{% url 'available_items' %}">View available items</a> to start claiming!
+        </div>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="btn btn-secondary mt-3">Back Home</a>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
+{% endblock %}

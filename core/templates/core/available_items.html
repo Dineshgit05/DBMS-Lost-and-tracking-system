@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Available Found Items</h2>
+    <hr>
+
+    {% if available_items %}
+        <div class="row">
+            {% for item in available_items %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.item.item_name }}</h5>
+                        <p class="card-text">
+                            <strong>Category:</strong> {{ item.item.category }}<br>
+                            <strong>Color:</strong> {{ item.item.color|default:"N/A" }}<br>
+                            <strong>Brand:</strong> {{ item.item.brand|default:"N/A" }}
+                        </p>
+                        <p class="card-text text-muted small">
+                            <strong>Found:</strong> {{ item.found_date }}<br>
+                            <strong>Location:</strong> {{ item.location }}
+                        </p>
+                        <p class="card-text">{{ item.description|truncatewords:20 }}</p>
+                        <small class="text-muted">Found by: {{ item.user.name }}</small>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'claim_item' item.found_id %}" class="btn btn-primary btn-sm w-100">
+                            Claim This Item
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No available items at the moment. Check back later!
+        </div>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="btn btn-secondary mt-3">Back Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'core/base.html' %}
+
+{% block extra_css %}
+<style>
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .admin-header {
+        margin-bottom: 3rem;
+    }
+
+    .admin-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .action-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .action-card h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--primary);
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .action-btn {
+        display: block;
+        padding: 0.875rem 1.5rem;
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid var(--primary);
+        border-radius: 8px;
+        color: var(--primary);
+        text-decoration: none;
+        text-align: left;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .stat-info {
+        margin-bottom: 1rem;
+    }
+
+    .stat-info p {
+        margin: 0.5rem 0;
+        color: #cbd5e1;
+        font-size: 0.95rem;
+    }
+
+    .stat-info strong {
+        color: var(--text-color);
+        display: block;
+        margin-top: 0.75rem;
+    }
+
+    .footer-action {
+        margin-top: 3rem;
+        text-align: center;
+    }
+
+    .footer-action a {
+        display: inline-block;
+        padding: 1rem 2rem;
+        background: rgba(59, 130, 246, 0.1);
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .footer-action a:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .admin-container {
+            padding: 1rem;
+        }
+
+        .admin-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .actions-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📊 Admin Dashboard</h1>
+        <p style="color: #94a3b8; margin-top: 0.5rem;">Manage lost & found items, requests, and claims</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">📋 Pending Lost Requests</div>
+            <div class="stat-value">{{ lost_requests }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🔍 Pending Found Requests</div>
+            <div class="stat-value">{{ found_requests }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">⏳ Pending Claims</div>
+            <div class="stat-value">{{ pending_claims }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">⚠️ Flagged Users</div>
+            <div class="stat-value">{{ flagged_users }}</div>
+        </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="actions-grid">
+        <div class="action-card">
+            <h3>🚀 Quick Actions</h3>
+            <div class="action-buttons">
+                <a href="{% url 'manage_lost_requests' %}" class="action-btn">
+                    → Review Lost Requests
+                </a>
+                <a href="{% url 'manage_found_requests' %}" class="action-btn">
+                    → Review Found Requests
+                </a>
+                <a href="{% url 'manage_matches' %}" class="action-btn">
+                    → View Matches
+                </a>
+                <a href="{% url 'manage_claims' %}" class="action-btn">
+                    → Review Claims
+                </a>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <h3>📈 System Statistics</h3>
+            <div class="stat-info">
+                <strong>Total Users:</strong>
+                <p>{{ total_users }}</p>
+                <strong>Flagged Users:</strong>
+                <p>{{ flagged_users }}</p>
+                <p style="margin-top: 1rem; color: #64748b; font-size: 0.9rem;">User management is handled through the custom admin interface.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

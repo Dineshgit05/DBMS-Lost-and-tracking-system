@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'manage_claims' %}" class="btn btn-outline-secondary">
+            ← Back to Claims
+        </a>
+    </div>
+    <h2>Review Claim</h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Claim Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Claimed By:</dt>
+                        <dd class="col-sm-7">{{ claim.user.name }}<br><small>{{ claim.user.email }}</small></dd>
+
+                        <dt class="col-sm-5">Item:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.item.item_name }}</dd>
+
+                        <dt class="col-sm-5">Claim Date:</dt>
+                        <dd class="col-sm-7">{{ claim.claim_date }}</dd>
+
+                        <dt class="col-sm-5">Similarity Score:</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge badge-info">{{ claim.similarity_score|floatformat:2 }}</span>
+                        </dd>
+
+                        <dt class="col-sm-5">Fraud Score:</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge {% if claim.fraud_flag %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ claim.fraud_score|floatformat:2 }}
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Found Item Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Item Name:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.item.item_name }}</dd>
+
+                        <dt class="col-sm-5">Category:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.item.category }}</dd>
+
+                        <dt class="col-sm-5">Location Found:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.location }}</dd>
+
+                        <dt class="col-sm-5">Found Date:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.found_date }}</dd>
+
+                        <dt class="col-sm-5">Description:</dt>
+                        <dd class="col-sm-7">{{ claim.found_report.description }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Claim Description</h5>
+        </div>
+        <div class="card-body">
+            <p>{{ claim.claim_description }}</p>
+        </div>
+    </div>
+
+    <form method="post" class="mt-4">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="remarks">Admin Remarks</label>
+            <textarea class="form-control" id="remarks" name="remarks" rows="4" 
+                      placeholder="Add any remarks or notes..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <div class="btn-group" role="group">
+                <button type="submit" name="status" value="approved" class="btn btn-success">
+                    ✓ Approve Claim
+                </button>
+                <button type="submit" name="status" value="rejected" class="btn btn-danger">
+                    ✗ Reject Claim
+                </button>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

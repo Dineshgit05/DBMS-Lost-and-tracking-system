@@ -1,0 +1,231 @@
+{% extends 'core/base.html' %}
+
+{% block nav %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .manage-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .manage-header {
+        margin-bottom: 2rem;
+    }
+
+    .manage-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .claim-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .claim-card:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .claim-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .claim-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .claim-date {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .claim-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-value {
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .claim-evidence {
+        background: rgba(59, 130, 246, 0.05);
+        border-left: 3px solid var(--primary);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 0 8px 8px 0;
+    }
+
+    .claim-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+
+    .approve-btn {
+        background: #10b981;
+        color: white;
+    }
+
+    .approve-btn:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .reject-btn {
+        background: #ef4444;
+        color: white;
+    }
+
+    .reject-btn:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    .view-btn {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary);
+        border: 1px solid var(--primary);
+    }
+
+    .view-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .no-claims {
+        text-align: center;
+        padding: 3rem;
+        color: #94a3b8;
+    }
+
+    .no-claims h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .manage-container {
+            padding: 1rem;
+        }
+
+        .claim-details {
+            grid-template-columns: 1fr;
+        }
+
+        .claim-actions {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="manage-container">
+    <div class="manage-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div></div>
+            <a href="{% url 'admin_dashboard' %}" class="action-btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444;">
+                ← Back to Dashboard
+            </a>
+        </div>
+        <h1>🔍 Manage Claims</h1>
+        <p style="color: #94a3b8; margin-top: 0.5rem;">
+            Review and approve/reject pending item claims
+        </p>
+    </div>
+
+    {% if pending_claims %}
+        {% for claim in pending_claims %}
+        <div class="claim-card">
+            <div class="claim-header">
+                <div class="claim-title">Claim for {{ claim.found_report.item.item_name }}</div>
+                <div class="claim-date">{{ claim.claim_date|date:"M d, Y H:i" }}</div>
+            </div>
+
+            <div class="claim-details">
+                <div class="detail-item">
+                    <div class="detail-label">Claimant</div>
+                    <div class="detail-value">{{ claim.user.name }} ({{ claim.user.email }})</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Item Found</div>
+                    <div class="detail-value">{{ claim.found_report.item.item_name }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Location</div>
+                    <div class="detail-value">{{ claim.found_report.location }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        <span style="color: #f59e0b; font-weight: 700;">{{ claim.status|title }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="claim-evidence">
+                <strong>Claim Evidence:</strong> {{ claim.claim_evidence }}
+            </div>
+
+            <div class="claim-actions">
+                <a href="{% url 'approve_claim' claim.claim_id %}" class="action-btn approve-btn">
+                    ✓ Review Claim
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-claims">
+            <h3>🎉 All Caught Up!</h3>
+            <p>No pending claims to review at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
